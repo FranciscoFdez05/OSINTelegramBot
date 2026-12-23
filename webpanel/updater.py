@@ -46,6 +46,9 @@ def _tupla(v: str) -> Tuple[int, ...]:
 
 def motivoNoDisponible() -> Optional[str]:
     """None si se puede actualizar desde el panel; si no, el motivo en texto."""
+    if os.environ.get("INSTALL_MODE") == "image":
+        return ("Instalación desde imagen: descarga el .tar.gz de la versión nueva, extráelo encima y ejecuta "
+                "docker compose pull && docker compose up -d.")
     p = _projectDir()
     if not p or not os.path.isabs(p):
         return "Falta PROJECT_DIR: arranca con ./docker-up.sh (o ./docker-update.sh) para habilitarlo."

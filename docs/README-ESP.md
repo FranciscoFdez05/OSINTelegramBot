@@ -80,13 +80,38 @@ ficheros a mano.
 
 ## 🐳 Inicio rápido (Docker)
 
-### 1. Clona el repositorio
+### Opción A: imagen publicada (sin clonar el repositorio)
+
+Sirve para Intel/AMD y ARM de 64 bits (por ejemplo, Raspberry Pi con sistema de 64 bits). Mira el número de la última versión en
+[Releases](https://github.com/FranciscoFdez05/OSINTelegramBot/releases/latest) y ponlo aquí:
+
+```bash
+VERSION=0.9.0
+curl -fLO "https://github.com/FranciscoFdez05/OSINTelegramBot/releases/download/v$VERSION/osintelegrambot-docker-$VERSION.tar.gz"
+tar -xzf "osintelegrambot-docker-$VERSION.tar.gz"
+cd osintelegrambot
+cp .env.example .env    # pon una contraseña en PANEL_PASSWORD
+docker compose up -d
+```
+
+Abre `http://<IP-del-servidor>:6050` y pon el token del bot y tu ID de Telegram desde el panel.
+
+**Para actualizar**, descarga el `.tar.gz` de la versión nueva, extráelo encima de la misma carpeta (se conservan tu `.env`, `config/` y `log/`) y ejecuta, dentro de `osintelegrambot/`:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+### Opción B: clonar y construir
+
+#### 1. Clona el repositorio
 ```bash
 git clone https://github.com/FranciscoFdez05/OSINTelegramBot.git
 cd OSINTelegramBot
 ```
 
-### 2. Crea el directorio de configuración y añade tus credenciales
+#### 2. Crea el directorio de configuración y añade tus credenciales
 ```bash
 mkdir -p config
 echo "TU_TOKEN_DE_BOT"    > config/botToken.txt
@@ -103,12 +128,12 @@ Tienes plantillas en `config/*.example` por si prefieres copiarlas.
 > Puedes añadir varios IDs, uno por línea o separados por comas.  
 > Con el bot ya en marcha, puedes añadir más usuarios desde Telegram con `/adduser <userID>`.
 
-### 3. Construir y arrancar
+#### 3. Construir y arrancar
 ```bash
 docker compose up -d --build
 ```
 
-### 4. Ver los logs
+### Ver los logs
 ```bash
 docker compose logs -f
 ```
@@ -181,8 +206,24 @@ solo para Linux.
 
 - Mantén la lista de usuarios autorizados al mínimo necesario.
 - Revisa `log/logfile.log` periódicamente para detectar actividad inesperada.
-- Mantén la imagen Docker actualizada: `docker compose build --pull`.
+- Mantén la imagen Docker actualizada: `docker compose pull` (imagen publicada) o `docker compose build --pull` (clon).
 - El token y los IDs nunca se almacenan dentro de la imagen — viven únicamente en el volumen `config/` montado.
+
+---
+
+## 🚀 Publicar una versión
+
+1. Sube el número en `version.py` (`__version__`) y añade arriba del `CHANGELOG.md` una sección `## [X.Y.Z]`.
+2. Haz commit, súbelo a `main` y espera a que la CI esté en verde.
+3. Sube la etiqueta, con la `v` delante:
+
+```bash
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin vX.Y.Z
+```
+
+GitHub Actions pasa los tests, sube la imagen a `ghcr.io/franciscofdez05/osintelegrambot` (`X.Y.Z` y `latest`) y solo entonces crea la release con las notas del CHANGELOG y el `.tar.gz`. Se detiene si la etiqueta no coincide con `version.py` o si falta la sección del CHANGELOG.
+También puedes crear la release desde la web de GitHub con una etiqueta nueva `vX.Y.Z`: márcala como pre-release y el workflow la convierte en definitiva cuando todo ha ido bien.
 
 ---
 

@@ -1,13 +1,49 @@
-__pycache__/
-*.pyc
-*.pyo
+# Control de versiones, CI y documentación: no hacen falta en la imagen
 .git/
 .gitignore
 .gitattributes
+.github/
 docs/
+tests/
+release/
+dist/
 README.md
 LICENSE
-log/*.log
+docker-compose*.yml
+.dockerignore
+Dockerfile
+
+# Secretos: nunca dentro de la imagen
+.env
+.env.*
 config/
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/id_rsa*
+**/id_ed25519*
+
+# Datos, logs y copias de seguridad (de log/ solo viaja el módulo de Python)
+log/*
+!log/logEvent.py
+**/*.log
+**/*.jsonl
+**/*.db
+**/*.sqlite*
+**/*.bak
+**/*.tmp
+**/*.tar.gz
+**/*.zip
+**/backup*/
+
+# Entornos y caché
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+venv/
+.venv/
+
+# Scripts del host
 *.sh
 !docker-entrypoint.sh

@@ -70,4 +70,10 @@ else
     echo "[tools] Todas las herramientas están instaladas."
 fi
 
+# Instalación sin clon: ./log está vacío en el host y tapa el módulo log/logEvent.py.
+# Desde imagen se repone siempre, para que coincida con la versión instalada.
+if [ "$INSTALL_MODE" = "image" ] || [ ! -f /app/log/logEvent.py ]; then
+    cp -f /usr/local/share/osintelegrambot/logEvent.py /app/log/logEvent.py
+fi
+
 exec "$@"

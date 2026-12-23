@@ -39,6 +39,7 @@ venv/
 *.bak
 *.swp
 *.log
+dist/
 
 # =========================
 # SISTEMA / EDITOR

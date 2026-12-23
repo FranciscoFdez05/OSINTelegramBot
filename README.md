@@ -79,13 +79,38 @@ Admin IDs cannot be removed with `/deluser` — edit the files by hand for that.
 
 ## 🐳 Quick Start (Docker)
 
-### 1. Clone the repository
+### Option A: published image (no clone needed)
+
+Works on Intel/AMD and 64-bit ARM (e.g. Raspberry Pi with a 64-bit OS). Check the latest version number in
+[Releases](https://github.com/FranciscoFdez05/OSINTelegramBot/releases/latest) and use it here:
+
+```bash
+VERSION=0.9.0
+curl -fLO "https://github.com/FranciscoFdez05/OSINTelegramBot/releases/download/v$VERSION/osintelegrambot-docker-$VERSION.tar.gz"
+tar -xzf "osintelegrambot-docker-$VERSION.tar.gz"
+cd osintelegrambot
+cp .env.example .env    # set PANEL_PASSWORD
+docker compose up -d
+```
+
+Open `http://<server-LAN-IP>:6050` and set the bot token and your Telegram ID from the panel.
+
+**To update**, download the new version's `.tar.gz`, extract it over the same folder (your `.env`, `config/` and `log/` are kept) and run, inside `osintelegrambot/`:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+### Option B: clone and build
+
+#### 1. Clone the repository
 ```bash
 git clone https://github.com/FranciscoFdez05/OSINTelegramBot.git
 cd OSINTelegramBot
 ```
 
-### 2. Create the config directory and fill in your credentials
+#### 2. Create the config directory and fill in your credentials
 ```bash
 mkdir -p config
 echo "YOUR_BOT_TOKEN"   > config/botToken.txt
@@ -102,12 +127,12 @@ Template files are provided in `config/*.example` if you prefer to copy them.
 > Multiple user IDs can be added one per line or comma-separated.  
 > Once running, further users can be added from Telegram with `/adduser <userID>`.
 
-### 3. Build and run
+#### 3. Build and run
 ```bash
 docker compose up -d --build
 ```
 
-### 4. View logs
+### View logs
 ```bash
 docker compose logs -f
 ```
@@ -179,8 +204,24 @@ Requires Python 3.9+. On Windows or macOS use Docker — most of these tools are
 
 - Keep the authorized user list to the minimum necessary.
 - Review `log/logfile.log` periodically for unexpected activity.
-- Keep the Docker image up to date: `docker compose build --pull`.
+- Keep the Docker image up to date: `docker compose pull` (published image) or `docker compose build --pull` (clone).
 - The bot token and user IDs are never stored inside the image — they live only in the mounted `config/` volume.
+
+---
+
+## 🚀 Publishing a Release
+
+1. Bump `__version__` in `version.py` and add a `## [X.Y.Z]` section at the top of `CHANGELOG.md`.
+2. Commit, push to `main` and wait for CI to pass.
+3. Push the tag, with the leading `v`:
+
+```bash
+git tag -a vX.Y.Z -m "vX.Y.Z"
+git push origin vX.Y.Z
+```
+
+GitHub Actions runs the tests, pushes the image to `ghcr.io/franciscofdez05/osintelegrambot` (`X.Y.Z` and `latest`) and only then creates the release with the changelog notes and the `.tar.gz`. It stops if the tag does not match `version.py` or the changelog section is missing.
+Creating the release from the GitHub website with a new `vX.Y.Z` tag also works; mark it as a pre-release and the workflow promotes it when everything passes.
 
 ---
 

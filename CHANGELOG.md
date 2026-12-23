@@ -14,6 +14,8 @@
 - El menú de comandos se actualiza al añadir o quitar usuarios, desde `/adduser`, `/deluser` o el panel.
 - Panel: bloqueo temporal de la IP tras varios logins fallidos (`PANEL_MAX_FAILS`, `PANEL_LOCKOUT`, `PANEL_TRUST_PROXY`) y cookie `Secure` detrás de HTTPS (`PANEL_COOKIE_SECURE`).
 - La lista de usuarios autorizados se protege con un lock (la tocan el bot y el panel desde hilos distintos).
+- Imagen Docker publicada en `ghcr.io/franciscofdez05/osintelegrambot` para Intel/AMD y ARM de 64 bits, y paquete `.tar.gz` para instalar sin clonar el repositorio.
+- El bot arranca aunque la carpeta `log/` del servidor esté vacía.
 
 ## [0.8.1]
 - Menú de comandos de Telegram: al escribir `/` se listan los comandos disponibles (los de administración solo para admins).

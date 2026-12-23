@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:   # release.yml la reutiliza
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install "python-telegram-bot>=20.0"
+      - run: python -m unittest discover -s tests -v
+      - name: Sintaxis de los scripts
+        run: for f in *.sh release/*.sh; do sh -n "$f"; done
+
+  imagen:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]   # amd64 y arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Construir, arrancar y comprobar
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' version.py)
+          imagen="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build -t "$imagen:$version" .
+          sh release/probar-imagen.sh "$version" "$imagen"

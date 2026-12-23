@@ -39,6 +39,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Código fuente
 COPY . .
 
+# El volumen ./log tapa /app/log, que también contiene este módulo: se guarda una copia
+# para que docker-entrypoint.sh la reponga si se instala sin clonar el repositorio.
+RUN install -D -m 644 log/logEvent.py /usr/local/share/osintelegrambot/logEvent.py
+
 # Directorios y ficheros de config vacíos (se rellenan via volumen)
 RUN mkdir -p config log \
     && touch config/botToken.txt config/usersIDs.txt config/adminIDs.txt

@@ -1,0 +1,144 @@
+# Publica una versión al subir la etiqueta vX.Y.Z (o al crear la release desde la web con ella).
+# Cómo publicar: ver «Publicar una versión» en docs/README-ESP.md.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # Se comprueba primero: si la versión o las notas están mal, no se sube nada.
+  preparar:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.datos.outputs.version }}
+      imagen: ${{ steps.datos.outputs.imagen }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Comprobar versión y notas
+        id: datos
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::La etiqueta $GITHUB_REF_NAME no tiene la forma vX.Y.Z"; exit 1
+          fi
+          codigo=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' version.py)
+          if [ "$version" != "$codigo" ]; then
+            echo "::error::La etiqueta es $version pero version.py dice $codigo"; exit 1
+          fi
+          awk -v c="## [$version]" '/^## \[/{d = index($0, c) == 1; next} d' CHANGELOG.md > notas.md
+          if ! grep -q '[^[:space:]]' notas.md; then
+            echo "::error::El CHANGELOG no tiene la sección [$version]"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # ghcr.io solo admite minúsculas
+          echo "imagen=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: preparar
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  # Cada arquitectura se construye en una máquina nativa (sin emulación).
+  imagen:
+    needs: [preparar, ci]
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write   # subir la imagen
+    env:
+      VERSION: ${{ needs.preparar.outputs.version }}
+      IMAGEN: ${{ needs.preparar.outputs.imagen }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Construir y subir
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          # el error sale en el aviso de Actions, sin abrir el registro
+          log="$RUNNER_TEMP/imagen.log"
+          trap 'echo "::error::$(tail -n 8 "$log" | tr "\r\n" "  ")"' ERR
+          subir() {
+            for intento in 1 2 3; do
+              if docker push "$1" 2>&1 | tee "$log"; then return 0; fi
+              echo "Fallo al subir $1 (intento $intento de 3)"
+              sleep 15
+            done
+            return 1
+          }
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin 2>&1 | tee "$log"
+          docker build --provenance=false \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            -t "$IMAGEN:$VERSION-$ARCH" . 2>&1 | tee "$log"
+          subir "$IMAGEN:$VERSION-$ARCH"
+
+  publicar:
+    needs: [preparar, imagen]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # crear la release
+      packages: write   # etiquetar la imagen
+    env:
+      VERSION: ${{ needs.preparar.outputs.version }}
+      IMAGEN: ${{ needs.preparar.outputs.imagen }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Preparar las notas y el paquete
+        run: |
+          awk -v c="## [$VERSION]" '/^## \[/{d = index($0, c) == 1; next} d' CHANGELOG.md > notas.md
+          sh release/empaquetar.sh "$VERSION" "$IMAGEN"
+
+      - name: Unir las dos arquitecturas en X.Y.Z y latest
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/imagen.log"
+          trap 'echo "::error::$(tail -n 8 "$log" | tr "\r\n" "  ")"' ERR
+          unir() {
+            for intento in 1 2 3; do
+              if docker buildx imagetools create -t "$IMAGEN:$VERSION" -t "$IMAGEN:latest" \
+                "$IMAGEN:$VERSION-amd64" "$IMAGEN:$VERSION-arm64" 2>&1 | tee "$log"; then return 0; fi
+              echo "Fallo al publicar (intento $intento de 3)"
+              sleep 15
+            done
+            return 1
+          }
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin 2>&1 | tee "$log"
+          unir
+
+      - name: Crear la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # si ya existe (creada desde la web), se completa
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$VERSION" --notes-file notas.md \
+              --draft=false --prerelease=false --latest
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --latest \
+              --title "$VERSION" --notes-file notas.md dist/*.tar.gz
+          fi
