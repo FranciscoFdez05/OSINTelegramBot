@@ -16,7 +16,7 @@ mkdir -p "$destino/config" "$destino/log" dist
 for f in docker-compose.yml LEEME.md; do
     sed -e "s|__VERSION__|$VERSION|g" -e "s|__IMAGEN__|$IMAGEN|g" "release/$f" > "$destino/$f"
 done
-cp .env.example LICENSE "$destino/"
+cp .env.example LICENSE THIRD-PARTY-NOTICES.txt "$destino/"
 cp config/*.example "$destino/config/"
 
 paquete="dist/osintelegrambot-docker-$VERSION.tar.gz"

@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.1] - 2026-12-30
+
+### Cambiado
+- `/harvester` busca también en DuckDuckGo, que sustituye a Google: theHarvester ya no admite esa fuente y se detenía al pedirla.
+- Instalación sin Docker: theHarvester ya no se instala con `pip install -r requirements.txt`. El README explica cómo instalarlo desde GitHub en un entorno propio.
+- README rehecho en español (`README.md`) e inglés (`README.en.md`), con capturas del panel. Indica bien el fichero de registro, que es `log/logsFile.log`, y pide Python 3.11.
+
+### Añadido
+- Documentación completa en `DOCUMENTACION.md` y `DOCUMENTATION.en.md`: arquitectura, todas las variables de entorno, formatos de datos, API del panel y publicación.
+- La imagen y el paquete `.tar.gz` incluyen `THIRD-PARTY-NOTICES.txt`, con las licencias de los programas de terceros.
+- La release incluye `SHA256SUMS` para comprobar la descarga.
+
+### Corregido
+- `/harvester` ya funciona en Docker. La imagen 0.9.0 no incluía theHarvester, porque su paquete de PyPI no trae el programa, y el bot respondía que no lo encontraba. Ahora se instala la versión 4.8.0 desde GitHub.
+
 ## [0.9.0]
 - Metadatos EXIF: al enviar una foto o documento el bot devuelve sus metadatos (exiftool), con enlace al mapa si lleva GPS. `/exif` explica cómo enviarlos.
 - Progreso vivo: el «Ejecutando…» se edita con el tiempo transcurrido y al final se sustituye por el resultado.

@@ -1,0 +1,27 @@
+# Mueve :latest a la versión publicada. Va aparte de release.yml para que :latest no cambie
+# mientras la release sea un borrador.
+name: Docker latest
+on:
+  release:
+    types: [released]   # al publicar el borrador o al quitar la marca de pre-release
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    env:
+      ETIQUETA: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Mover latest
+        run: |
+          ultima=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [ "$ultima" != "$ETIQUETA" ]; then
+            echo "La más reciente es $ultima, no $ETIQUETA: latest no se toca"; exit 0
+          fi
+          imagen="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$imagen:latest" "$imagen:${ETIQUETA#v}"

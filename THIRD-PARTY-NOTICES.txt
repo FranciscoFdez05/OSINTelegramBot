@@ -1,0 +1,44 @@
+OSINTelegramBot - Avisos de terceros
+====================================
+
+OSINTelegramBot se publica bajo la licencia MIT (archivo LICENSE). Su imagen de Docker incluye los
+programas de esta lista. Son proyectos independientes: el bot los ejecuta sin modificarlos y cada
+uno conserva su licencia y su copyright.
+
+Programas instalados desde su proyecto
+--------------------------------------
+Nikto                 GPL-3.0          https://github.com/sullo/nikto
+                      Copyright (C) Chris Sullo. Las bases de datos no son GPL: solo pueden
+                      distribuirse dentro del paquete oficial de Nikto y usarse con Nikto.
+                      Se incluye el paquete completo y sin cambios en /opt/nikto. Usa LibWhisker,
+                      cuya licencia está en COPYING.LibWhisker. Más información:
+                      https://cirt.net/Nikto-Licensing
+PhoneInfoga           GPL-3.0          https://github.com/sundowndev/phoneinfoga
+theHarvester 4.8.0    GPL-2.0          https://github.com/laramies/theHarvester
+Docker CLI            Apache-2.0       https://github.com/docker/cli
+Docker Compose        Apache-2.0       https://github.com/docker/compose
+
+Paquetes de Python
+------------------
+python-telegram-bot   LGPL-3.0         https://github.com/python-telegram-bot/python-telegram-bot
+holehe                GPL-3.0          https://github.com/megadose/holehe
+h8mail                BSD              https://github.com/khast3x/h8mail
+Sherlock              MIT              https://github.com/sherlock-project/sherlock
+Maigret               MIT              https://github.com/soxoj/maigret
+wafw00f               BSD-3-Clause     https://github.com/EnableSecurity/wafw00f
+
+Estos paquetes y sus dependencias guardan su licencia en las carpetas *.dist-info de
+/usr/local/lib/python3.11/site-packages y /opt/theharvester/lib/python3.11/site-packages.
+
+Paquetes de Debian
+------------------
+nmap, gobuster, dirb, whatweb, sslscan, dnsrecon, whois, dnsutils, curl, git, perl, ExifTool y el
+resto del sistema. La licencia y el copyright de cada uno están dentro de la imagen, en
+/usr/share/doc/PAQUETE/copyright. Código fuente: https://sources.debian.org
+
+Python (licencia PSF) procede de la imagen oficial python:3.11-slim.
+
+Textos completos
+----------------
+Los textos de las licencias GPL, LGPL y Apache están en la imagen, en /usr/share/common-licenses, y
+en https://www.gnu.org/licenses/ y https://www.apache.org/licenses/LICENSE-2.0
