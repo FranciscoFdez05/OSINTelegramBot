@@ -17,6 +17,12 @@ if [ -n "$sobra" ]; then
     exit 1
 fi
 
+echo "== theHarvester"
+if ! docker run --rm --entrypoint theHarvester "$IMAGEN:$VERSION" -h >/dev/null; then
+    echo "::error::theHarvester no está o no arranca"
+    exit 1
+fi
+
 sh release/empaquetar.sh "$VERSION" "$IMAGEN"
 dir=$(mktemp -d)
 tar -xzf "dist/osintelegrambot-docker-$VERSION.tar.gz" -C "$dir"

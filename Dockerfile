@@ -26,6 +26,18 @@ RUN ( case "$(uname -m)" in aarch64) a=arm64;; armv7l) a=armv7;; i686|i386) a=i3
          | tar -xz -C /usr/local/bin phoneinfoga ) \
     || echo "AVISO: no se pudo instalar phoneinfoga (se reintentará al arrancar)"
 
+# theHarvester: el paquete de PyPI no trae el programa, se instala desde GitHub. Va en su propio
+# entorno porque fija versiones que chocan con las de maigret y otras. La 4.8.0 es la última que
+# admite Python 3.11, y con pycares 5 no arranca.
+# Se ejecuta una vez para comprobar que arranca y crear su carpeta de datos: si la crean dos a la vez, falla.
+ENV THEHARVESTER_VERSION=4.8.0
+RUN ( python -m venv /opt/theharvester \
+      && /opt/theharvester/bin/pip install --no-cache-dir "pycares<5" \
+           "https://github.com/laramies/theHarvester/archive/refs/tags/$THEHARVESTER_VERSION.tar.gz" \
+      && /opt/theharvester/bin/theHarvester -h >/dev/null \
+      && ln -s /opt/theharvester/bin/theHarvester /usr/local/bin/theHarvester ) \
+    || echo "AVISO: no se pudo instalar theHarvester (se reintentará al arrancar)"
+
 # CLI de Docker + Compose: el panel web los usa para lanzar docker-update.sh
 COPY --from=docker:27-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker:27-cli /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/lib/docker/cli-plugins/docker-compose

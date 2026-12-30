@@ -28,6 +28,13 @@ asegurar() {
             curl -fsSL "https://github.com/sundowndev/phoneinfoga/releases/latest/download/phoneinfoga_Linux_$a.tar.gz" \
                 | tar -xz -C /usr/local/bin phoneinfoga
             ;;
+        theharvester)
+            python -m venv /opt/theharvester \
+                && /opt/theharvester/bin/pip install --no-cache-dir "pycares<5" \
+                    "https://github.com/laramies/theHarvester/archive/refs/tags/${THEHARVESTER_VERSION:-4.8.0}.tar.gz" >/dev/null 2>&1 \
+                && /opt/theharvester/bin/theHarvester -h >/dev/null 2>&1 \
+                && ln -sf /opt/theharvester/bin/theHarvester /usr/local/bin/theHarvester
+            ;;
         nikto)
             apt_instalar perl; apt_instalar libnet-ssleay-perl
             mkdir -p /opt/nikto \
@@ -59,7 +66,7 @@ asegurar exiftool     apt  libimage-exiftool-perl
 asegurar phoneinfoga  phoneinfoga -
 asegurar holehe       pip  holehe
 asegurar h8mail       pip  h8mail
-asegurar theHarvester pip  theHarvester
+asegurar theHarvester theharvester -
 asegurar sherlock     pip  sherlock-project
 asegurar maigret      pip  maigret
 asegurar wafw00f      pip  wafw00f
